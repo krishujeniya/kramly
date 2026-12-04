@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kramly — 1-Click GTU Exam Launcher | By Krish Ujeniya</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .toast-enter {
+      animation: slideUp 0.22s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-extrabold text-lg tracking-tight shadow-sm">
+          K
+        </div>
+        <div>
+          <div class="font-bold text-slate-900 leading-tight text-base">Kramly</div>
+          <div class="text-xs text-slate-500 leading-tight">By Krish Ujeniya</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="langEnBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white transition">
+          English
+        </button>
+        <button id="langHiBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          हिंदी
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- Hero -->
+    <div class="mb-7">
+      <span id="heroBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 mb-3">
+        GTU Smart Exam Prep · Works with Gemini Tasks (Neon &amp; Hydrogen)
+      </span>
+      <h1 id="heroTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        1-Click Copy &amp; Launch Kramly in Gemini
+      </h1>
+      <p id="heroSub" class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+        Enter any GTU subject code, click once to copy your ready-made prompt, and open Gemini directly. Select <strong>Neon</strong> (AI Pro/Ultra) or <strong>Hydrogen</strong> (Free), paste, and hit Send.
+      </p>
+    </div>
+
+    <!-- Mode Switcher Tabs -->
+    <div class="grid grid-cols-2 bg-slate-200/70 p-1 rounded-xl mb-6" role="tablist">
+      <button id="tabRunBtn" type="button" role="tab" aria-selected="true"
+        class="py-2.5 px-4 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm transition">
+        1. Run Kramly (Study Now)
+      </button>
+      <button id="tabSetupBtn" type="button" role="tab" aria-selected="false"
+        class="py-2.5 px-4 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+        2. First-Time Setup (Add Skill)
+      </button>
+    </div>
+
+    <!-- PANEL 1: RUN KRAMLY -->
+    <section id="panelRun" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+
+      <!-- Subject Code Input -->
+      <div>
+        <label for="subjectInput" id="lblSubject" class="block text-sm font-semibold text-slate-800 mb-2">
+          GTU Subject Code or Subject Name
+        </label>
+        <input id="subjectInput" type="text" value="3171003" placeholder="e.g. 3171003 or BE03000021 or IoT ECE Sem 7"
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 text-base font-medium focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition" />
+
+        <!-- Quick Samples -->
+        <div class="flex flex-wrap items-center gap-2 mt-2.5">
+          <span id="lblQuick" class="text-xs font-medium text-slate-500">Quick try:</span>
+          <button type="button" data-code="3171003" class="quick-code px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-slate-200 transition">
+            3171003 (DSP)
+          </button>
+          <button type="button" data-code="BE03000021" class="quick-code px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-slate-200 transition">
+            BE03000021 (DE - NEP)
+          </button>
+          <button type="button" data-code="3171108" class="quick-code px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-slate-200 transition">
+            3171108 (IoT)
+          </button>
+          <button type="button" data-code="3150710" class="quick-code px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-slate-200 transition">
+            3150710 (CN)
+          </button>
+        </div>
+      </div>
+
+      <!-- Study Output Mode -->
+      <div>
+        <div id="lblMode" class="text-sm font-semibold text-slate-800 mb-2">Select Study Mode</div>
+        <div id="modeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" data-mode="full" class="mode-btn text-left p-3 rounded-xl border-2 border-teal-700 bg-teal-50/70 transition">
+            <div class="text-sm font-semibold text-slate-900">Full PYQ List + All Unit HTML Notes</div>
+            <div class="text-xs text-slate-600 mt-0.5">Ranked PYQ_List.md + verified 7-mark notes</div>
+          </button>
+          <button type="button" data-mode="theory" class="mode-btn text-left p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition">
+            <div class="text-sm font-semibold text-slate-900">All-Unit Theory-Only Sheet</div>
+            <div class="text-xs text-slate-600 mt-0.5">Night-before revision: proofs &amp; tables only</div>
+          </button>
+          <button type="button" data-mode="formula" class="mode-btn text-left p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition">
+            <div class="text-sm font-semibold text-slate-900">2-Page Formula Cheat Sheet</div>
+            <div class="text-xs text-slate-600 mt-0.5">All formulas, properties &amp; conditions</div>
+          </button>
+          <button type="button" data-mode="mock" class="mode-btn text-left p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition">
+            <div class="text-sm font-semibold text-slate-900">70-Mark Mock Paper + Viva Q&amp;A</div>
+            <div class="text-xs text-slate-600 mt-0.5">Predicted GTU paper + practical viva prep</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Explanation Language & Uploaded PDF Toggle -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="explainLang" id="lblExplain" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Explanation Language
+          </label>
+          <select id="explainLang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <option value="en">Simple English (Exam Standard)</option>
+            <option value="hi">Simple Hindi + English Exam Terms</option>
+            <option value="gu">Simple Gujarati + English Exam Terms</option>
+          </select>
+        </div>
+
+        <div class="flex items-end">
+          <label class="flex items-center gap-2.5 p-2.5 w-full rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none">
+            <input id="useUploadedCheck" type="checkbox" class="w-4 h-4 accent-teal-700 rounded" />
+            <span id="lblUploaded" class="text-xs sm:text-sm font-medium text-slate-700">I will attach my own PDFs in Gemini</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Live Prompt Preview -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span id="lblPreview" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Generated Prompt Preview</span>
+          <span id="charCount" class="text-xs text-slate-400"></span>
+        </div>
+        <textarea id="promptPreview" readonly rows="3"
+          class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-800 leading-relaxed focus:outline-none resize-none"></textarea>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3 pt-1">
+        <button id="copyLaunchRunBtn" type="button"
+          class="flex-1 py-3.5 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2">
+          <span id="btnLaunchText">Copy Prompt &amp; Open Gemini</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+        <button id="copyOnlyRunBtn" type="button"
+          class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+          Copy Only
+        </button>
+      </div>
+
+      <!-- 3-Step Visual Hint -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 text-xs text-slate-600">
+        <div class="flex items-start gap-2">
+          <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0">1</span>
+          <span id="step1Text">Click <strong>Copy Prompt &amp; Open Gemini</strong> above.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0">2</span>
+          <span id="step2Text">Select <strong>Neon</strong> (AI Pro/Ultra) or <strong>Hydrogen</strong> (Free) in Tasks.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0">3</span>
+          <span id="step3Text">Press <strong>Ctrl+V / Paste</strong> and hit <strong>Send</strong>.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: FIRST-TIME SETUP -->
+    <section id="panelSetup" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+      <div>
+        <h2 id="setupTitle" class="text-lg font-bold text-slate-900">One-Time Setup: Add Kramly to Your Gemini</h2>
+        <p id="setupSub" class="text-sm text-slate-600 mt-1">
+          New to Kramly? Click the button below once, paste into a new Gemini chat, and press Send. Gemini will save <strong>kramly</strong> permanently so you only ever need to type a subject code next time.
+        </p>
+      </div>
+
+      <textarea id="setupPromptBox" readonly rows="10"
+        class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 leading-relaxed focus:outline-none"></textarea>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="copyLaunchSetupBtn" type="button"
+          class="flex-1 py-3.5 px-5 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2">
+          <span id="btnSetupLaunchText">Copy Setup Prompt &amp; Open Gemini</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+        <button id="copyOnlySetupBtn" type="button"
+          class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+          Copy Setup Only
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-8">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div><strong>Kramly</strong> · Created by <strong>Krish Ujeniya</strong></div>
+      <div>Built for GTU Students · Zero Extensions Needed</div>
+    </div>
+  </footer>
+
+  <!-- In-page Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 max-w-md w-[90%] sm:w-auto">
+    <span class="w-2.5 h-2.5 rounded-full bg-teal-400 shrink-0"></span>
+    <span id="toastMsg">Prompt copied!</span>
+  </div>
+
+  <script>
+    const SETUP_PROMPT = `Create a new skill named "kramly" (By Krish Ujeniya) and save it for me.
+
+Skill purpose:
+When I invoke Kramly with any GTU (Gujarat Technological University) subject code (legacy 7-digit like 3171003 or new NEP alphanumeric like BE03000021), subject name, or uploaded GTU question paper and syllabus PDFs, run this complete student exam-prep workflow:
+
+1. Identify Subject, Official Syllabus & Reference Books:
+   - If I upload a syllabus PDF, extract unit titles, marks weightage, Reference Books (#1-#2), and List of Experiments.
+   - Otherwise, confirm the exact GTU subject code and fetch the official GTU syllabus PDF (https://s3-ap-southeast-1.amazonaws.com/gtusitecirculars/Syallbus/<subject_code>.pdf or https://syllabus.gtu.ac.in/).
+   - Align notation and definitions with the official syllabus Reference Books.
+
+2. Collect Past Papers (Last 8 Papers or Uploaded PDFs):
+   - If I attach PDFs, extract all questions (Q.1 to Q.5, including OR options and marks) and skip duplicate copy files.
+   - Otherwise, check https://gturanker.org/papers/subject/<subject_code>/, https://www.gtu.ac.in/student-corner/examination/question-paper-repository, and https://gtupapers.in/all-papers for the last 8 papers. Never invent missing papers.
+
+3. Map, Rank & Export PYQ_List.md:
+   - Map 100% of questions to their matching syllabus unit and rank from most repeated down to 1-time occurred with marks and session tags (e.g., 7M - S2025, W2024).
+   - Export as PYQ_List.md with clickable links to syllabus and official PDFs, credited as "Kramly · By Krish Ujeniya".
+
+4. Generate Verified Per-Unit 7-Mark HTML Study Notes (Every Unit):
+   - Generate one self-contained, 100% offline HTML file for each unit (<subject_code>-unit-<N>-notes.html) in clean 2-unit batches so later units keep full 7-mark quality.
+   - Verify every numerical calculation with Python before writing HTML.
+   - Write in simple, clear English (or simple Hindi/Gujarati if requested, keeping exact English exam terms) with bold key terms, comparison tables, 5-step numericals, native textbook math equations, inline SVG diagrams, print-to-PDF support, and "Kramly · By Krish Ujeniya" credit.
+
+5. Optional Modes (when requested):
+   - All-Unit Theory-Only HTML, 2-Page Formula Cheat Sheet, Predicted 70-Mark Mock Paper + Marking Scheme, and Practical Viva & 3-Mark Rapid-Fire Sheet.
+
+6. Final Check:
+   - Before showing any file, verify completeness, math accuracy, offline HTML safety, and keep all output clean and student-friendly.
+
+Save this skill as "kramly" so I can trigger it anytime.`;
+
+    const UI_TEXT = {
+      en: {
+        heroBadge: 'GTU Smart Exam Prep · Works with Gemini Tasks (Neon & Hydrogen)',
+        heroTitle: '1-Click Copy & Launch Kramly in Gemini',
+        heroSub: 'Enter any GTU subject code, click once to copy your ready-made prompt, and open Gemini directly. Select <strong>Neon</strong> (AI Pro/Ultra) or <strong>Hydrogen</strong> (Free), paste, and hit Send.',
+        tabRun: '1. Run Kramly (Study Now)',
+        tabSetup: '2. First-Time Setup (Add Skill)',
+        lblSubject: 'GTU Subject Code or Subject Name',
+        lblQuick: 'Quick try:',
+        lblMode: 'Select Study Mode',
+        lblExplain: 'Explanation Language',
+        lblUploaded: 'I will attach my own PDFs in Gemini',
+        lblPreview: 'Generated Prompt Preview',
+        btnLaunch: 'Copy Prompt & Open Gemini',
+        btnCopyOnly: 'Copy Only',
+        step1: 'Click <strong>Copy Prompt & Open Gemini</strong> above.',
+        step2: 'Select <strong>Neon</strong> (AI Pro/Ultra) or <strong>Hydrogen</strong> (Free) in Tasks.',
+        step3: 'Press <strong>Ctrl+V / Paste</strong> and hit <strong>Send</strong>.',
+        setupTitle: 'One-Time Setup: Add Kramly to Your Gemini',
+        setupSub: 'New to Kramly? Click the button below once, paste into a new Gemini chat, and press Send. Gemini will save <strong>kramly</strong> permanently so you only ever need to type a subject code next time.',
+        btnSetupLaunch: 'Copy Setup Prompt & Open Gemini',
+        btnSetupOnly: 'Copy Setup Only',
+        toastLaunch: 'Prompt copied! Paste it in Gemini (select Neon if on Pro/Ultra) and press Send.',
+        toastCopy: 'Prompt copied to clipboard!'
+      },
+      hi: {
+        heroBadge: 'GTU स्मार्ट एग्जाम प्रेप · Gemini Tasks (Neon और Hydrogen) के साथ',
+        heroTitle: '1-क्लिक में Kramly कॉपी करें और Gemini खोलें',
+        heroSub: 'अपना GTU सब्जेक्ट कोड डालें, एक बार क्लिक करके प्रॉम्प्ट कॉपी करें और सीधा Gemini खोलें। मॉडल में <strong>Neon</strong> (Pro/Ultra) या <strong>Hydrogen</strong> (Free) चुनें, पेस्ट करें और Send दबाएं।',
+        tabRun: '1. Kramly चलाएं (पढ़ाई करें)',
+        tabSetup: '2. पहली बार सेटअप (Skill जोड़ें)',
+        lblSubject: 'GTU सब्जेक्ट कोड या विषय का नाम',
+        lblQuick: 'उदाहरण चुनें:',
+        lblMode: 'स्टडी मोड चुनें',
+        lblExplain: 'समझाने की भाषा',
+        lblUploaded: 'मैं अपनी खुद की PDF फाइलें Gemini में अटैच करूँगा/करूँगी',
+        lblPreview: 'तैयार प्रॉम्प्ट प्रीव्यू',
+        btnLaunch: 'प्रॉम्प्ट कॉपी करें और Gemini खोलें',
+        btnCopyOnly: 'सिर्फ कॉपी करें',
+        step1: 'ऊपर <strong>प्रॉम्प्ट कॉपी करें और Gemini खोलें</strong> पर क्लिक करें।',
+        step2: 'Gemini Tasks में <strong>Neon</strong> (Pro/Ultra) या <strong>Hydrogen</strong> (Free) चुनें।',
+        step3: '<strong>Paste (Ctrl+V)</strong> करें और <strong>Send</strong> दबाएं।',
+        setupTitle: 'वन-टाइम सेटअप: अपने Gemini में Kramly जोड़ें',
+        setupSub: 'अगर आप पहली बार उपयोग कर रहे हैं, तो नीचे क्लिक करें, नई Gemini चैट में पेस्ट करें और Send दबाएं। Kramly हमेशा के लिए सेव हो जाएगा।',
+        btnSetupLaunch: 'सेटअप प्रॉम्प्ट कॉपी करें और Gemini खोलें',
+        btnSetupOnly: 'सिर्फ सेटअप कॉपी करें',
+        toastLaunch: 'प्रॉम्प्ट कॉपी हो गया! Gemini में पेस्ट करें और Send दबाएं।',
+        toastCopy: 'प्रॉम्प्ट क्लिपबोर्ड पर कॉपी हो गया!'
+      }
+    };
+
+    const state = {
+      uiLang: 'en',
+      tab: 'run',
+      mode: 'full',
+      subject: '3171003',
+      explainLang: 'en',
+      useUploaded: false
+    };
+
+    try {
+      const saved = localStorage.getItem('kramly_last_subject');
+      if (saved) state.subject = saved;
+    } catch (e) {}
+
+    const subjectInput = document.getElementById('subjectInput');
+    const explainLang = document.getElementById('explainLang');
+    const useUploadedCheck = document.getElementById('useUploadedCheck');
+    const promptPreview = document.getElementById('promptPreview');
+    const charCount = document.getElementById('charCount');
+    const setupPromptBox = document.getElementById('setupPromptBox');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+
+    subjectInput.value = state.subject;
+    setupPromptBox.value = SETUP_PROMPT;
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden', 'toast-enter');
+      void toast.offsetWidth;
+      toast.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      fallbackCopy(text);
+      return Promise.resolve();
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function buildPrompt() {
+      const subj = (state.subject || '').trim() || '3171003';
+      let base = state.useUploaded
+        ? `Use kramly on my uploaded GTU PDFs for ${subj}`
+        : `Use kramly for ${subj}`;
+
+      if (state.mode === 'full') {
+        base += ' and generate PYQ_List.md along with verified 7-mark HTML study notes for every syllabus unit.';
+      } else if (state.mode === 'theory') {
+        base += ' and generate PYQ_List.md plus an All-Unit Theory-Only HTML revision sheet.';
+      } else if (state.mode === 'formula') {
+        base += ' and generate a 2-Page Formula & Properties Cheat Sheet in HTML.';
+      } else if (state.mode === 'mock') {
+        base += ' and generate a Predicted 70-Mark GTU Mock Paper (with marking scheme) plus a Practical Viva & 3-Mark Rapid-Fire HTML sheet.';
+      }
+
+      if (state.explainLang === 'hi') {
+        base += ' Explain concepts in simple Hindi while keeping exact English technical terms and formulas for the exam.';
+      } else if (state.explainLang === 'gu') {
+        base += ' Explain concepts in simple Gujarati while keeping exact English technical terms and formulas for the exam.';
+      }
+
+      return base;
+    }
+
+    function render() {
+      const prompt = buildPrompt();
+      promptPreview.value = prompt;
+      charCount.textContent = `${prompt.length} chars`;
+
+      // Tabs
+      const isRun = state.tab === 'run';
+      document.getElementById('panelRun').classList.toggle('hidden', !isRun);
+      document.getElementById('panelSetup').classList.toggle('hidden', isRun);
+
+      const tabRunBtn = document.getElementById('tabRunBtn');
+      const tabSetupBtn = document.getElementById('tabSetupBtn');
+      tabRunBtn.setAttribute('aria-selected', String(isRun));
+      tabSetupBtn.setAttribute('aria-selected', String(!isRun));
+      tabRunBtn.className = isRun
+        ? 'py-2.5 px-4 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm transition'
+        : 'py-2.5 px-4 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+      tabSetupBtn.className = !isRun
+        ? 'py-2.5 px-4 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm transition'
+        : 'py-2.5 px-4 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+
+      // Mode buttons
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = active
+          ? 'mode-btn text-left p-3 rounded-xl border-2 border-teal-700 bg-teal-50/70 transition'
+          : 'mode-btn text-left p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition';
+      });
+
+      // UI Language
+      const t = UI_TEXT[state.uiLang];
+      document.getElementById('heroBadge').textContent = t.heroBadge;
+      document.getElementById('heroTitle').textContent = t.heroTitle;
+      document.getElementById('heroSub').innerHTML = t.heroSub;
+      tabRunBtn.textContent = t.tabRun;
+      tabSetupBtn.textContent = t.tabSetup;
+      document.getElementById('lblSubject').textContent = t.lblSubject;
+      document.getElementById('lblQuick').textContent = t.lblQuick;
+      document.getElementById('lblMode').textContent = t.lblMode;
+      document.getElementById('lblExplain').textContent = t.lblExplain;
+      document.getElementById('lblUploaded').textContent = t.lblUploaded;
+      document.getElementById('lblPreview').textContent = t.lblPreview;
+      document.getElementById('btnLaunchText').textContent = t.btnLaunch;
+      document.getElementById('copyOnlyRunBtn').textContent = t.btnCopyOnly;
+      document.getElementById('step1Text').innerHTML = t.step1;
+      document.getElementById('step2Text').innerHTML = t.step2;
+      document.getElementById('step3Text').innerHTML = t.step3;
+      document.getElementById('setupTitle').textContent = t.setupTitle;
+      document.getElementById('setupSub').innerHTML = t.setupSub;
+      document.getElementById('btnSetupLaunchText').textContent = t.btnSetupLaunch;
+      document.getElementById('copyOnlySetupBtn').textContent = t.btnSetupOnly;
+
+      document.getElementById('langEnBtn').className = state.uiLang === 'en'
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white transition'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      document.getElementById('langHiBtn').className = state.uiLang === 'hi'
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white transition'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+    }
+
+    // Event Listeners
+    subjectInput.addEventListener('input', (e) => {
+      state.subject = e.target.value;
+      try { localStorage.setItem('kramly_last_subject', state.subject); } catch (err) {}
+      render();
+    });
+
+    explainLang.addEventListener('change', (e) => {
+      state.explainLang = e.target.value;
+      render();
+    });
+
+    useUploadedCheck.addEventListener('change', (e) => {
+      state.useUploaded = e.target.checked;
+      render();
+    });
+
+    document.querySelectorAll('.quick-code').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.subject = btn.dataset.code;
+        subjectInput.value = state.subject;
+        try { localStorage.setItem('kramly_last_subject', state.subject); } catch (err) {}
+        render();
+      });
+    });
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        render();
+      });
+    });
+
+    document.getElementById('tabRunBtn').addEventListener('click', () => {
+      state.tab = 'run';
+      render();
+    });
+
+    document.getElementById('tabSetupBtn').addEventListener('click', () => {
+      state.tab = 'setup';
+      render();
+    });
+
+    document.getElementById('langEnBtn').addEventListener('click', () => {
+      state.uiLang = 'en';
+      render();
+    });
+
+    document.getElementById('langHiBtn').addEventListener('click', () => {
+      state.uiLang = 'hi';
+      render();
+    });
+
+    document.getElementById('copyLaunchRunBtn').addEventListener('click', () => {
+      copyText(buildPrompt()).then(() => {
+        showToast(UI_TEXT[state.uiLang].toastLaunch);
+        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+      });
+    });
+
+    document.getElementById('copyOnlyRunBtn').addEventListener('click', () => {
+      copyText(buildPrompt()).then(() => {
+        showToast(UI_TEXT[state.uiLang].toastCopy);
+      });
+    });
+
+    document.getElementById('copyLaunchSetupBtn').addEventListener('click', () => {
+      copyText(SETUP_PROMPT).then(() => {
+        showToast(UI_TEXT[state.uiLang].toastLaunch);
+        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+      });
+    });
+
+    document.getElementById('copyOnlySetupBtn').addEventListener('click', () => {
+      copyText(SETUP_PROMPT).then(() => {
+        showToast(UI_TEXT[state.uiLang].toastCopy);
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
