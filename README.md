@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="assets/logo.svg" alt="Kramly Logo" width="48" height="48" />
+</p>
+
 # Kramly (`kramly`) — Complete Step-by-Step Student Guide
 
 **By Krish Ujeniya** · For Any GTU College Student (English & Hindi)

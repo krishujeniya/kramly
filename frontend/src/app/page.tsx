@@ -41,9 +41,18 @@ export default function HomePage() {
     <>
       <header className="bg-white border-b border-slate-200">
         <div className="max-w-xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <span className="font-bold text-slate-900 text-base tracking-tight">
-            Kramly
-          </span>
+          <div className="flex items-center gap-2">
+            <img
+              src="/logo.svg"
+              alt="Kramly logo"
+              width={24}
+              height={24}
+              className="w-6 h-6"
+            />
+            <span className="font-bold text-slate-900 text-base tracking-tight">
+              Kramly
+            </span>
+          </div>
           <span className="text-xs text-slate-500">By Krish Ujeniya</span>
         </div>
       </header>

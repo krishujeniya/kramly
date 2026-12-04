@@ -1,0 +1,14 @@
+# Kramly by Krish Ujeniya (krishujeniya)
+
+> Kramly is a 1-click GTU (Gujarat Technological University) smart exam-prep skill and web launcher created by Krish Ujeniya (krishujeniya).
+
+## What Kramly Does
+- Maps GTU Previous Year Question Papers (PYQs) to official syllabus units.
+- Ranks repeated questions from most repeated to 1-time occurred in `PYQ_List.md`.
+- Generates self-contained, offline 7-mark HTML study notes, 2-page formula cheat sheets, 70-mark mock papers, and practical viva Q&A.
+- Supports legacy 7-digit GTU subject codes (e.g. `3171003`) and NEP alphanumeric codes (e.g. `BE03000021`).
+
+## Links
+- Web Launcher: https://kramly.pages.dev
+- GitHub Repository: https://github.com/krishujeniya/kramly
+- Author: Krish Ujeniya (https://github.com/krishujeniya)
