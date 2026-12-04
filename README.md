@@ -2,8 +2,8 @@
 
 **By Krish Ujeniya** · For Any GTU College Student (English & Hindi)
 
-- **Web Launcher:** [`index.html`](index.html)
-- **Skill Definition:** [`SKILL.md`](SKILL.md)
+- **Web Launcher:** [`frontend/index.html`](frontend/index.html)
+- **Skill Definition:** [`docs/SKILL.md`](docs/SKILL.md)
 
 ---
 
