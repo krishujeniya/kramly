@@ -19,5 +19,4 @@ Kramly is a 1-click GTU (Gujarat Technological University) smart exam-prep skill
 
 - [`frontend/`](frontend/) — Next.js App Router static web launcher deployed on Cloudflare Pages (`https://kramly.pages.dev`).
 - [`docs/SKILL.md`](docs/SKILL.md) — Kramly GTU exam-prep skill definition.
-- [`extension/`](extension/) — Optional Chrome/Edge Manifest V3 extension that auto-pastes `?q=` into Gemini.
 - [`assets/`](assets/) — Brand logo (`logo.svg`).
