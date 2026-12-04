@@ -1,9 +1,9 @@
 (() => {
   const params = new URLSearchParams(window.location.search);
-  const prompt = params.get("q");
+  const prompt = params.get("q") || params.get("prompt");
   if (!prompt) return;
 
-  const MAX_ATTEMPTS = 30;
+  const MAX_ATTEMPTS = 40;
   let attempts = 0;
 
   const timer = setInterval(() => {
@@ -16,17 +16,25 @@
     if (editor) {
       clearInterval(timer);
       editor.focus();
+
       if (editor.tagName === "TEXTAREA") {
         editor.value = prompt;
+        editor.dispatchEvent(new Event("input", { bubbles: true }));
       } else {
-        editor.textContent = prompt;
+        // execCommand ensures Angular/rich-textarea frameworks register the change
+        const inserted = document.execCommand("insertText", false, prompt);
+        if (!inserted) {
+          editor.textContent = prompt;
+          editor.dispatchEvent(
+            new InputEvent("input", { bubbles: true, data: prompt })
+          );
+        }
       }
-      editor.dispatchEvent(new Event("input", { bubbles: true }));
       return;
     }
 
     if (attempts >= MAX_ATTEMPTS) {
       clearInterval(timer);
     }
-  }, 300);
+  }, 250);
 })();
