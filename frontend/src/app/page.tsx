@@ -18,7 +18,13 @@ export default function HomePage() {
       // Clipboard write may be blocked in restricted contexts
     }
 
-    const url = `${GEMINI_BASE_URL}?q=${encodeURIComponent(prompt)}`;
+    const params = new URLSearchParams({
+      "android-min-version": "301356232",
+      "ios-min-version": "322.0",
+      is_sa: "1",
+      q: prompt,
+    });
+    const url = `${GEMINI_BASE_URL}?${params.toString()}`;
     const opened = window.open(url, "_blank", "noopener,noreferrer");
     if (!opened) {
       window.location.href = url;
