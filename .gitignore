@@ -9,6 +9,12 @@ Thumbs.db
 .env
 .env.*
 
+# Next.js / Node
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log*
+
 # Agent & workspace metadata
 GEMINI.md
 AGENTS.md

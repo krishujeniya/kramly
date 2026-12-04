@@ -1,9 +1,11 @@
 .PHONY: deploy check
 
 check:
-	@test -f frontend/index.html
+	@test -f frontend/package.json
 	@test -f docs/SKILL.md
+	@cd frontend && npx tsc --noEmit
 	@echo "OK"
 
 deploy:
-	wrangler pages deploy frontend --project-name=kramly --branch=main --force
+	cd frontend && npm ci && npm run build
+	wrangler pages deploy frontend/out --project-name=kramly --branch=main --force
