@@ -14,3 +14,9 @@
 .toast-enter {
   animation: slideUp 0.22s ease-out forwards;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter {
+    animation: none;
+  }
+}

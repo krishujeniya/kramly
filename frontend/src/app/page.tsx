@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type UiLang = "en" | "hi";
 type ActiveTab = "run" | "setup";
@@ -87,9 +87,11 @@ const COPY = {
     setupBtn: "Copy Setup Prompt & Open Gemini",
     toastCopied: "Copied to clipboard!",
     toastLaunched: "Copied! Paste (Ctrl+V) in Gemini and press Send.",
+    clearSubject: "Clear subject",
   },
   hi: {
-    badge: "GTU स्मार्ट एग्जाम प्रेप · Gemini Tasks (Neon & Hydrogen) के साथ काम करता है",
+    badge:
+      "GTU स्मार्ट एग्जाम प्रेप · Gemini Tasks (Neon & Hydrogen) के साथ काम करता है",
     title: "1-Click में कॉपी करें और Gemini में Kramly खोलें",
     sub: "कोई भी GTU विषय कोड लिखें, एक क्लिक में प्रॉम्प्ट कॉपी करें और सीधे Gemini खोलें। Neon (AI Pro/Ultra) या Hydrogen (Free) चुनें, पेस्ट करें और Send दबाएं।",
     tabRun: "1. Kramly चलाएं (अभी पढ़ें)",
@@ -129,6 +131,7 @@ const COPY = {
     setupBtn: "सेटअप प्रॉम्प्ट कॉपी करें और Gemini खोलें",
     toastCopied: "क्लिपबोर्ड पर कॉपी हो गया!",
     toastLaunched: "कॉपी हो गया! Gemini में Paste (Ctrl+V) करें और Send दबाएं।",
+    clearSubject: "विषय साफ करें",
   },
 } as const;
 
@@ -140,6 +143,37 @@ export default function HomePage() {
   const [explainLang, setExplainLang] = useState<ExplainLang>("en");
   const [useUploaded, setUseUploaded] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedUi = localStorage.getItem("kramly_ui_lang");
+      if (savedUi === "en" || savedUi === "hi") setUiLang(savedUi);
+      const savedExplain = localStorage.getItem("kramly_explain_lang");
+      if (savedExplain === "en" || savedExplain === "hi" || savedExplain === "gu") {
+        setExplainLang(savedExplain);
+      }
+    } catch {
+      // Ignore storage access errors in restricted browsers
+    }
+  }, []);
+
+  function handleUiLang(lang: UiLang) {
+    setUiLang(lang);
+    try {
+      localStorage.setItem("kramly_ui_lang", lang);
+    } catch {
+      // Ignore
+    }
+  }
+
+  function handleExplainLang(lang: ExplainLang) {
+    setExplainLang(lang);
+    try {
+      localStorage.setItem("kramly_explain_lang", lang);
+    } catch {
+      // Ignore
+    }
+  }
 
   const t = COPY[uiLang];
 
@@ -174,7 +208,11 @@ export default function HomePage() {
     setToast(openGemini ? t.toastLaunched : t.toastCopied);
     setTimeout(() => setToast(null), 3200);
     if (openGemini) {
-      window.open("https://gemini.google.com/app", "_blank", "noopener,noreferrer");
+      window.open(
+        "https://gemini.google.com/app",
+        "_blank",
+        "noopener,noreferrer"
+      );
     }
   }
 
@@ -183,7 +221,10 @@ export default function HomePage() {
       <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-extrabold text-lg tracking-tight shadow-sm">
+            <div
+              aria-hidden="true"
+              className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-extrabold text-lg tracking-tight shadow-sm"
+            >
               K
             </div>
             <div>
@@ -196,11 +237,12 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" role="group" aria-label="Interface language">
             <button
               type="button"
-              onClick={() => setUiLang("en")}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+              aria-pressed={uiLang === "en"}
+              onClick={() => handleUiLang("en")}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 ${
                 uiLang === "en"
                   ? "bg-teal-700 text-white"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -210,8 +252,9 @@ export default function HomePage() {
             </button>
             <button
               type="button"
-              onClick={() => setUiLang("hi")}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+              aria-pressed={uiLang === "hi"}
+              onClick={() => handleUiLang("hi")}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 ${
                 uiLang === "hi"
                   ? "bg-teal-700 text-white"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -239,13 +282,16 @@ export default function HomePage() {
         <div
           className="grid grid-cols-2 bg-slate-200/70 p-1 rounded-xl mb-6"
           role="tablist"
+          aria-label="Kramly modes"
         >
           <button
+            id="tab-run"
             type="button"
             role="tab"
             aria-selected={activeTab === "run"}
+            aria-controls="panel-run"
             onClick={() => setActiveTab("run")}
-            className={`py-2.5 px-4 rounded-lg text-sm font-semibold transition ${
+            className={`py-2.5 px-4 rounded-lg text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
               activeTab === "run"
                 ? "bg-white text-slate-900 shadow-sm"
                 : "text-slate-600 hover:text-slate-900"
@@ -254,11 +300,13 @@ export default function HomePage() {
             {t.tabRun}
           </button>
           <button
+            id="tab-setup"
             type="button"
             role="tab"
             aria-selected={activeTab === "setup"}
+            aria-controls="panel-setup"
             onClick={() => setActiveTab("setup")}
-            className={`py-2.5 px-4 rounded-lg text-sm font-semibold transition ${
+            className={`py-2.5 px-4 rounded-lg text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
               activeTab === "setup"
                 ? "bg-white text-slate-900 shadow-sm"
                 : "text-slate-600 hover:text-slate-900"
@@ -269,7 +317,12 @@ export default function HomePage() {
         </div>
 
         {activeTab === "run" ? (
-          <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+          <section
+            id="panel-run"
+            role="tabpanel"
+            aria-labelledby="tab-run"
+            className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6"
+          >
             <div>
               <label
                 htmlFor="subjectInput"
@@ -277,14 +330,26 @@ export default function HomePage() {
               >
                 {t.lblSubject}
               </label>
-              <input
-                id="subjectInput"
-                type="text"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                placeholder="e.g. 3171003 or BE03000021 or IoT ECE Sem 7"
-                className="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 text-base font-medium focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition"
-              />
+              <div className="relative">
+                <input
+                  id="subjectInput"
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="e.g. 3171003 or BE03000021 or IoT ECE Sem 7"
+                  className="w-full px-4 py-3 pr-16 rounded-xl border border-slate-300 text-slate-900 text-base font-medium focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition"
+                />
+                {subject.length > 0 && (
+                  <button
+                    type="button"
+                    aria-label={t.clearSubject}
+                    onClick={() => setSubject("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-800 rounded-md hover:bg-slate-100 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
               <div className="flex flex-wrap items-center gap-2 mt-2.5">
                 <span className="text-xs font-medium text-slate-500">
                   {t.lblQuick}
@@ -294,7 +359,7 @@ export default function HomePage() {
                     key={item.code}
                     type="button"
                     onClick={() => setSubject(item.code)}
-                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-slate-200 transition"
+                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 border border-slate-200 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                   >
                     {item.label}
                   </button>
@@ -303,25 +368,42 @@ export default function HomePage() {
             </div>
 
             <div>
-              <div className="text-sm font-semibold text-slate-800 mb-2">
+              <div
+                id="mode-group-label"
+                className="text-sm font-semibold text-slate-800 mb-2"
+              >
                 {t.lblMode}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div
+                role="radiogroup"
+                aria-labelledby="mode-group-label"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+              >
                 {(Object.keys(t.modes) as StudyMode[]).map((key) => {
                   const selected = mode === key;
                   return (
                     <button
                       key={key}
                       type="button"
+                      role="radio"
+                      aria-checked={selected}
                       onClick={() => setMode(key)}
-                      className={`text-left p-3 rounded-xl transition ${
+                      className={`text-left p-3.5 rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
                         selected
                           ? "border-2 border-teal-700 bg-teal-50/70"
                           : "border border-slate-200 hover:border-slate-300 bg-white"
                       }`}
                     >
-                      <div className="text-sm font-semibold text-slate-900">
-                        {t.modes[key].title}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-slate-900">
+                          {t.modes[key].title}
+                        </span>
+                        {selected && (
+                          <span
+                            aria-hidden="true"
+                            className="w-2 h-2 rounded-full bg-teal-700 shrink-0"
+                          />
+                        )}
                       </div>
                       <div className="text-xs text-slate-600 mt-0.5">
                         {t.modes[key].desc}
@@ -343,7 +425,9 @@ export default function HomePage() {
                 <select
                   id="explainLang"
                   value={explainLang}
-                  onChange={(e) => setExplainLang(e.target.value as ExplainLang)}
+                  onChange={(e) =>
+                    handleExplainLang(e.target.value as ExplainLang)
+                  }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
                 >
                   <option value="en">Simple English (Exam Standard)</option>
@@ -355,12 +439,12 @@ export default function HomePage() {
               </div>
 
               <div className="flex items-end">
-                <label className="flex items-center gap-2.5 p-2.5 w-full rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none">
+                <label className="flex items-center gap-2.5 p-2.5 w-full rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none hover:bg-slate-100/80 transition">
                   <input
                     type="checkbox"
                     checked={useUploaded}
                     onChange={(e) => setUseUploaded(e.target.checked)}
-                    className="w-4 h-4 accent-teal-700 rounded"
+                    className="w-4 h-4 accent-teal-700 rounded focus-visible:ring-2 focus-visible:ring-teal-600"
                   />
                   <span className="text-xs sm:text-sm font-medium text-slate-700">
                     {t.lblUploaded}
@@ -371,18 +455,22 @@ export default function HomePage() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <label
+                  htmlFor="promptPreview"
+                  className="text-xs font-semibold uppercase tracking-wider text-slate-500"
+                >
                   {t.lblPreview}
-                </span>
-                <span className="text-xs text-slate-400">
+                </label>
+                <span className="text-xs text-slate-500">
                   {generatedPrompt.length} chars
                 </span>
               </div>
               <textarea
+                id="promptPreview"
                 readOnly
                 rows={3}
                 value={generatedPrompt}
-                className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-800 leading-relaxed focus:outline-none resize-none"
+                className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-600 resize-none"
               />
             </div>
 
@@ -390,7 +478,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => copyText(generatedPrompt, true)}
-                className="flex-1 py-3.5 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2"
+                className="flex-1 py-3.5 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
               >
                 <span>{t.btnLaunch}</span>
                 <span aria-hidden="true">&rarr;</span>
@@ -398,7 +486,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => copyText(generatedPrompt, false)}
-                className="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition"
+                className="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
               >
                 {t.btnCopyOnly}
               </button>
@@ -406,19 +494,28 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 text-xs text-slate-600">
               <div className="flex items-start gap-2">
-                <span className="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0"
+                >
                   1
                 </span>
                 <span>{t.step1}</span>
               </div>
               <div className="flex items-start gap-2">
-                <span className="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0"
+                >
                   2
                 </span>
                 <span>{t.step2}</span>
               </div>
               <div className="flex items-start gap-2">
-                <span className="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center shrink-0"
+                >
                   3
                 </span>
                 <span>{t.step3}</span>
@@ -426,7 +523,12 @@ export default function HomePage() {
             </div>
           </section>
         ) : (
-          <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+          <section
+            id="panel-setup"
+            role="tabpanel"
+            aria-labelledby="tab-setup"
+            className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5"
+          >
             <div>
               <h2 className="text-lg font-bold text-slate-900">
                 {t.setupTitle}
@@ -434,18 +536,24 @@ export default function HomePage() {
               <p className="text-sm text-slate-600 mt-1">{t.setupSub}</p>
             </div>
 
-            <textarea
-              readOnly
-              rows={12}
-              value={SKILL_SETUP_PROMPT}
-              className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 leading-relaxed focus:outline-none resize-none"
-            />
+            <div>
+              <label htmlFor="setupPrompt" className="sr-only">
+                {t.setupTitle}
+              </label>
+              <textarea
+                id="setupPrompt"
+                readOnly
+                rows={12}
+                value={SKILL_SETUP_PROMPT}
+                className="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-600 resize-none"
+              />
+            </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
                 onClick={() => copyText(SKILL_SETUP_PROMPT, true)}
-                className="flex-1 py-3.5 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2"
+                className="flex-1 py-3.5 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
               >
                 <span>{t.setupBtn}</span>
                 <span aria-hidden="true">&rarr;</span>
@@ -453,7 +561,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => copyText(SKILL_SETUP_PROMPT, false)}
-                className="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition"
+                className="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
               >
                 {t.btnCopyOnly}
               </button>
@@ -469,6 +577,7 @@ export default function HomePage() {
       {toast && (
         <div
           role="status"
+          aria-live="polite"
           className="toast-enter fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"
         >
           {toast}
