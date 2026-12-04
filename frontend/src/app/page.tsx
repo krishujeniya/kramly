@@ -10,31 +10,29 @@ const ADD_SKILL_PROMPT = `Create and save a new skill named "kramly" using the i
 
 export default function HomePage() {
   const [subject, setSubject] = useState("");
-  const [toast, setToast] = useState<string | null>(null);
 
-  async function launchGemini(prompt: string, label: string) {
+  async function launchGemini(prompt: string) {
     try {
       await navigator.clipboard.writeText(prompt);
     } catch {
       // Clipboard write may be blocked in restricted contexts
     }
 
-    setToast(`${label} — opened Gemini (press Ctrl+V if needed).`);
-    setTimeout(() => setToast(null), 3200);
-
     const url = `${GEMINI_BASE_URL}?q=${encodeURIComponent(prompt)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    if (!opened) {
+      window.location.href = url;
+    }
   }
 
   function handleRunKramly(e: React.FormEvent) {
     e.preventDefault();
     const code = subject.trim() || "3171003";
-    const prompt = `Use kramly for ${code}.`;
-    void launchGemini(prompt, `Prompt ready for ${code}`);
+    void launchGemini(`Use kramly for ${code}.`);
   }
 
   function handleAddSkill() {
-    void launchGemini(ADD_SKILL_PROMPT, "Skill setup prompt ready");
+    void launchGemini(ADD_SKILL_PROMPT);
   }
 
   return (
@@ -57,8 +55,8 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+      <main className="flex-1 flex items-center justify-center px-4 py-10 sm:py-12">
+        <div className="w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             GTU Exam Prep in 1 Click
           </h1>
@@ -88,14 +86,14 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <button
                 type="submit"
-                className="flex-1 py-3 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm sm:text-base transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                className="flex-1 py-3 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm sm:text-base transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
               >
                 Run Kramly in Gemini
               </button>
               <button
                 type="button"
                 onClick={handleAddSkill}
-                className="py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm sm:text-base transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                className="py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm sm:text-base transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
               >
                 Add Kramly Skill
               </button>
@@ -107,16 +105,6 @@ export default function HomePage() {
       <footer className="py-4 text-center text-xs text-slate-500">
         Kramly · By Krish Ujeniya
       </footer>
-
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="toast-enter fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"
-        >
-          {toast}
-        </div>
-      )}
     </>
   );
 }
